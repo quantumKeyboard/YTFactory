@@ -41,7 +41,7 @@ def _cleanup_files(*paths):
         except Exception:
             pass
 
-def run_pipeline(upload: bool = None, schedule_time: str = None, niche: str = None):
+def run_pipeline(upload: bool = None, schedule_time: str = None, niche: str = None, topic: str = None):
     settings = load_config()
     if upload is None:
         upload = settings['scheduler']['upload_enabled']
@@ -51,11 +51,7 @@ def run_pipeline(upload: bool = None, schedule_time: str = None, niche: str = No
 
     from .llm_helper import load_niches
     import random
-    
-    if not niche:
-        niches = load_niches()
-        niche = random.choice(niches)['id']
-        print(f"Randomly selected niche: {niche}")
+    import re
 
     out_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     topic_id = None
@@ -68,26 +64,40 @@ def run_pipeline(upload: bool = None, schedule_time: str = None, niche: str = No
     scene_media_paths = []
 
     # ── STEP 1: Topic ─────────────────────────────────────────────────────────
-    try:
-        topic_record = get_unused_topic(niche)
-        if not topic_record:
-            print(f"No unused topics for niche '{niche}'. Generating more...")
-            generate_topics(niche, 5)   # 5 keeps the LLM call short
+    if topic:
+        # Direct mode: topic string provided — skip DB queue entirely
+        topic_title = topic.strip()
+        topic_id    = None  # no DB row
+        if not niche:
+            niche = "direct"
+        print(f"\n✓ Topic (direct): {topic_title}")
+    else:
+        # Queue mode: pick from SQLite topic pool
+        if not niche:
+            niches = load_niches()
+            niche = random.choice(niches)['id']
+            print(f"Randomly selected niche: {niche}")
+        try:
             topic_record = get_unused_topic(niche)
-        if not topic_record:
-            print("ERROR: Could not get any topic after generation attempt.")
+            if not topic_record:
+                print(f"No unused topics for niche '{niche}'. Generating more...")
+                generate_topics(niche, 5)
+                topic_record = get_unused_topic(niche)
+            if not topic_record:
+                print("ERROR: Could not get any topic after generation attempt.")
+                return False
+            topic_id    = topic_record['id']
+            topic_title = topic_record['title']
+            print(f"\n✓ Topic selected: {topic_title}")
+        except Exception as e:
+            logger.error(f"Topic step failed: {e}")
+            print(f"ERROR in topic step: {e}")
             return False
 
-        topic_id    = topic_record['id']
-        topic_title = topic_record['title']
-        print(f"\n✓ Topic selected: {topic_title}")
-    except Exception as e:
-        logger.error(f"Topic step failed: {e}")
-        print(f"ERROR in topic step: {e}")
-        return False
-
-    base_name = f"video_{topic_id}"
-    audio_path     = os.path.join(out_dir, "output", "audio",     f"{base_name}.wav")
+    # Build a safe filename slug from the topic title
+    slug = re.sub(r'[^\w]+', '_', topic_title.lower())[:50]
+    base_name = f"video_{slug}" if topic_id is None else f"video_{topic_id}"
+    audio_path        = os.path.join(out_dir, "output", "audio",      f"{base_name}.wav")
     ass_path       = os.path.join(out_dir, "output", "subtitles", f"{base_name}.ass")
     video_path     = os.path.join(out_dir, "output", "videos",    f"{base_name}.mp4")
     thumbnail_path = os.path.join(out_dir, "output", "thumbnails",f"{base_name}.png")
@@ -124,7 +134,7 @@ def run_pipeline(upload: bool = None, schedule_time: str = None, niche: str = No
             
         full_narration = " ".join(cleaned_narrations)
         if not generate_voice(full_narration, audio_path):
-            raise RuntimeError("Piper TTS returned failure.")
+            raise RuntimeError("Kokoro TTS returned failure.")
         print(f"✓ Voice generated: {audio_path}")
     except Exception as e:
         logger.error(f"Voice step failed: {e}")
@@ -231,7 +241,8 @@ def run_pipeline(upload: bool = None, schedule_time: str = None, niche: str = No
         topic_id, metadata['title'], metadata['description'],
         tags, video_path, thumbnail_path or ""
     )
-    mark_topic_used(topic_id)
+    if topic_id is not None:
+        mark_topic_used(topic_id)
     print(f"\n✓ Video #{video_db_id} saved to database. Status: ready")
 
     # ── STEP 9: Upload (Optional) ─────────────────────────────────────────────

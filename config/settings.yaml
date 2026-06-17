@@ -1,20 +1,30 @@
-# System Settings
 llm:
-  model: "qwen3.5:latest"
-  fallback_model: "" # Leave empty — only qwen3.5 is installed
-  url: "http://localhost:11434"
-  timeout_seconds: 120 # Thinking models need more time
+  # ── Model names (auto-selected based on chosen mode) ──
+  local_model: "qwen3.5:latest"       # Used when mode = Local Ollama
+  cloud_model: "gpt-oss:20b-cloud"    # Used when mode = Ollama Cloud
+  #   Other cloud options: gpt-oss:120b-cloud, qwen3-coder:480b-cloud, deepseek-v3.1:671b-cloud
+
+  # ── Endpoints ──
+  local_url: "http://localhost:11434"
+  cloud_url:  "https://ollama.com"    # bare domain — /api/generate or /v1/chat/completions appended automatically
+
+  # ── Auth (cloud only) ──
+  cloud_api_key: "8ddf25ec13ac4086afe75fcc827c95e3.8YbhAj0CK8NVghGOV1xlI_OJ"
+
+  timeout_seconds: 120
+  fallback_model: ""                   # Optional: secondary model if primary fails
 
 pexels:
-  api_key: "KAM42MPKvsgPFgxgjZPDLjtmkN1sJe3umirgGivuhQv6n65MLwbAh7tI" # PASTE YOUR PEXELS API KEY HERE
+  api_key: "aHqbgExGpLeju8Cb57OelpNRKhpdfMU6XU04m0TmI3EYkoXUJ8vOpXW1"
 
 voice:
-  model_path: "assets/en_US-ryan-high.onnx"
-  speed: 1.0
+  kokoro_voice: "af_heart"
+  kokoro_lang: "a"
+  speed: 1.2
 
 scheduler:
   daily_video_count: 3
-  upload_enabled: false # Set to true once verified manually
+  upload_enabled: true
   youtube_schedule:
     - "09:00"
     - "13:00"

@@ -15,9 +15,11 @@ logging.basicConfig(
     ]
 )
 
+from src.llm_helper import get_llm_mode   # triggers the interactive prompt early
 from src.pipeline import run_pipeline
 from src.scheduler import start_scheduler
 from src.topic_generator import generate_topics
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -48,21 +50,53 @@ def main():
         default='space_facts',
         help='Niche to use when running the pipeline (default: space_facts).'
     )
+    parser.add_argument(
+        '--mode',
+        type=str,
+        choices=['local', 'cloud'],
+        default=None,
+        help='Override LLM mode without interactive prompt (local | cloud).'
+    )
+    parser.add_argument(
+        '--topic',
+        type=str,
+        default=None,
+        metavar='"TOPIC"',
+        help='Generate a video for a specific topic directly, skipping the topic queue.\n'
+             'Example: --topic "Why do cats purr?"'
+    )
 
     args = parser.parse_args()
 
+    # If user passed --mode, set it now before get_llm_mode() triggers the prompt
+    if args.mode:
+        from src.llm_helper import set_llm_mode
+        set_llm_mode(args.mode)
+        print(f"[LLM] Mode overridden via --mode flag: {args.mode.upper()}")
+    else:
+        # Trigger the interactive selection now so we don't hit it mid-pipeline
+        get_llm_mode()
+
+    # ── Dispatch ──────────────────────────────────────────────────────────────
+
     if args.run_once:
-        print(f"Running pipeline once for niche: {args.niche}")
-        run_pipeline(niche=args.niche)
+        if args.topic:
+            print(f"Running pipeline once for topic: {args.topic}")
+        else:
+            print(f"Running pipeline once for niche: {args.niche}")
+        run_pipeline(niche=args.niche, topic=args.topic)
 
     elif args.batch:
-        print(f"Batch mode: generating {args.batch} video(s) for niche: {args.niche} — NO upload.")
+        if args.topic:
+            print(f"Batch mode: generating {args.batch} video(s) for topic: {args.topic} — NO upload.")
+        else:
+            print(f"Batch mode: generating {args.batch} video(s) for niche: {args.niche} — NO upload.")
         success = 0
         for i in range(args.batch):
             print(f"\n{'='*50}")
             print(f"  Batch video {i+1}/{args.batch}")
             print(f"{'='*50}")
-            ok = run_pipeline(upload=False, niche=args.niche)
+            ok = run_pipeline(upload=False, niche=args.niche, topic=args.topic)
             if ok:
                 success += 1
             else:

@@ -6,10 +6,23 @@ from .llm_helper import load_config, load_niches, generate_with_streaming
 def generate_topics(niche_id: str, count: int = 50):
     settings = load_config()
     niches = load_niches()
-    
+
     niche_config = next((n for n in niches if n['id'] == niche_id), None)
+
     if not niche_config:
-        raise ValueError(f"Niche {niche_id} not found in config.")
+        # Build a sensible fallback from the niche_id string itself
+        friendly_name = niche_id.replace('_', ' ').title()
+        print(f"  ℹ  '{niche_id}' not found in niches.yaml — using auto-generated prompt for \"{friendly_name}\".")
+        known = [n['id'] for n in niches]
+        print(f"     Known niches: {', '.join(known)}")
+        niche_config = {
+            'id': niche_id,
+            'name': friendly_name,
+            'prompt_modifier': (
+                f"Focus on the most mind-blowing, surprising, and scientifically accurate facts "
+                f"about {friendly_name}. Keep each topic catchy and accessible."
+            ),
+        }
     
     prompt = f"""Generate exactly {count} YouTube Shorts video topics for the niche: "{niche_config['name']}".
 {niche_config['prompt_modifier']}
