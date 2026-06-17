@@ -1,0 +1,21 @@
+# System Settings
+llm:
+  model: "qwen3.5:latest"
+  fallback_model: "" # Leave empty — only qwen3.5 is installed
+  url: "http://localhost:11434"
+  timeout_seconds: 120 # Thinking models need more time
+
+pexels:
+  api_key: "KAM42MPKvsgPFgxgjZPDLjtmkN1sJe3umirgGivuhQv6n65MLwbAh7tI" # PASTE YOUR PEXELS API KEY HERE
+
+voice:
+  model_path: "assets/en_US-ryan-high.onnx"
+  speed: 1.0
+
+scheduler:
+  daily_video_count: 3
+  upload_enabled: false # Set to true once verified manually
+  youtube_schedule:
+    - "09:00"
+    - "13:00"
+    - "19:00"

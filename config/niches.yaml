@@ -1,0 +1,176 @@
+
+# Channel niche configuration for automated facts Shorts pipeline
+# Existing keys (id, name, prompt_modifier) preserved as-is — code reading
+# niches[i]['id'], niches[i]['name'], niches[i]['prompt_modifier'] will NOT break.
+# New keys added per niche: media_keywords, base_hashtags, base_tags
+# New top-level sections added: channel, schedule, llm, media, voice, subtitles
+# These are ADDITIVE — if your scripts don't read them yet, they're simply ignored.
+
+channel:
+  name: "QuixlyFacts"
+  handle: "@QuixlyFacts"
+  description: >
+    Daily mind-blowing facts about space, AI, psychology, animals, history,
+    and science — in under 60 seconds. New short-form videos posted every day
+    covering science facts, psychology facts, space facts, did-you-know
+    content, and trivia that will make you smarter in a minute.
+
+    🔔 Subscribe for daily facts shorts
+    📌 New videos: 9 AM, 1 PM, 7 PM daily
+  channel_keywords: >
+    facts, quixly, quixly facts, space facts, ai facts, psychology facts,
+    animal facts, history facts, science facts, did you know,
+    mind blowing facts, trivia, shorts, fun facts, amazing facts, facts shorts
+
+niches:
+  - id: space_facts
+    name: "Space Facts"
+    prompt_modifier: "Focus on mind-blowing, scary, or massive scale space facts. Keep it accessible but scientifically accurate."
+    media_keywords:
+      - "black hole space"
+      - "galaxy stars night sky"
+      - "planet surface space"
+      - "astronaut spacewalk"
+      - "nebula colorful space"
+      - "rocket launch sky"
+      - "earth from space"
+    base_hashtags: ["#shorts", "#spacefacts", "#science", "#didyouknow", "#astronomy", "#quixlyfacts"]
+    base_tags:
+      - "space facts"
+      - "astronomy"
+      - "did you know"
+      - "science facts"
+      - "mind blowing facts"
+      - "universe"
+      - "shorts"
+
+  - id: ai_facts
+    name: "AI Facts"
+    prompt_modifier: "Focus on the history, rapid evolution, and future potential of AI. Emphasize surprising capabilities."
+    media_keywords:
+      - "artificial intelligence technology"
+      - "robot futuristic"
+      - "computer chip circuit"
+      - "data center servers"
+      - "futuristic interface screen"
+      - "neural network abstract"
+      - "person using laptop technology"
+    base_hashtags: ["#shorts", "#aifacts", "#technology", "#didyouknow", "#artificialintelligence", "#quixlyfacts"]
+    base_tags:
+      - "ai facts"
+      - "artificial intelligence"
+      - "did you know"
+      - "technology facts"
+      - "mind blowing facts"
+      - "future tech"
+      - "shorts"
+
+  - id: psychology_facts
+    name: "Psychology Facts"
+    prompt_modifier: "Focus on dark psychology, human behavior quirks, and mind tricks people use every day."
+    media_keywords:
+      - "human brain neurons"
+      - "person thinking portrait"
+      - "people crowd walking"
+      - "eye close up"
+      - "person reading book"
+      - "abstract mind concept"
+      - "face expression emotion"
+    base_hashtags: ["#shorts", "#psychologyfacts", "#mindset", "#didyouknow", "#brain", "#quixlyfacts"]
+    base_tags:
+      - "psychology facts"
+      - "human behavior"
+      - "did you know"
+      - "mind blowing facts"
+      - "brain facts"
+      - "dark psychology"
+      - "shorts"
+
+  - id: animal_facts
+    name: "Animal Facts"
+    prompt_modifier: "Focus on bizarre animal adaptations, deep sea creatures, and dangerous predators."
+    media_keywords:
+      - "deep sea creature ocean"
+      - "predator animal wildlife"
+      - "exotic animal close up"
+      - "shark underwater"
+      - "jungle wildlife animal"
+      - "bird flying nature"
+      - "insect macro close up"
+    base_hashtags: ["#shorts", "#animalfacts", "#wildlife", "#didyouknow", "#nature", "#quixlyfacts"]
+    base_tags:
+      - "animal facts"
+      - "wildlife facts"
+      - "did you know"
+      - "mind blowing facts"
+      - "nature facts"
+      - "ocean animals"
+      - "shorts"
+
+  - id: history_facts
+    name: "History Facts"
+    prompt_modifier: "Focus on mysterious historical events, crazy coincidences, and terrifying ancient practices."
+    media_keywords:
+      - "ancient ruins history"
+      - "old historical artifact"
+      - "medieval castle architecture"
+      - "ancient civilization statue"
+      - "vintage historical photo"
+      - "old map parchment"
+      - "ancient temple architecture"
+    base_hashtags: ["#shorts", "#historyfacts", "#history", "#didyouknow", "#ancienthistory", "#quixlyfacts"]
+    base_tags:
+      - "history facts"
+      - "ancient history"
+      - "did you know"
+      - "mind blowing facts"
+      - "historical facts"
+      - "mystery history"
+      - "shorts"
+
+  - id: science_facts
+    name: "Science Facts"
+    prompt_modifier: "Focus on quantum physics weirdness, dangerous chemical reactions, and body biology facts."
+    media_keywords:
+      - "chemistry lab reaction"
+      - "physics abstract concept"
+      - "human cells microscope"
+      - "science laboratory experiment"
+      - "atom particle abstract"
+      - "human anatomy model"
+      - "DNA helix science"
+    base_hashtags: ["#shorts", "#sciencefacts", "#science", "#didyouknow", "#physics", "#quixlyfacts"]
+    base_tags:
+      - "science facts"
+      - "physics facts"
+      - "did you know"
+      - "mind blowing facts"
+      - "chemistry facts"
+      - "biology facts"
+      - "shorts"
+
+
+# Posting schedule (used by APScheduler)
+schedule:
+  times: ["09:00", "13:00", "19:00"]
+  timezone: "Asia/Kolkata"
+
+# Ollama model settings
+llm:
+  model: "qwen2.5:7b"   # fallback to qwen2.5:3b if still slow
+  timeout_seconds: 40
+  max_retries: 1
+
+# Media fetching (Pexels)
+media:
+  provider: "pexels"
+  orientation: "portrait"
+  clip_duration_range: [5, 15]
+  fallback_dir: "assets/fallback_media"
+
+# TTS / subtitles
+voice:
+  piper_model: "en_US-amy-medium"
+subtitles:
+  whisper_model: "base"
+  engine: "faster-whisper"

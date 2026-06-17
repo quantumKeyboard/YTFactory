@@ -1,0 +1,27 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+venv/
+env/
+database.sqlite
+
+# Config secrets
+config/client_secret.json
+config/credentials.json
+config/token.json
+logs/
+
+# Generated outputs
+output/
+assets/fallbacks/
+assets/music/
+assets/voices/
+*.onnx
+*.onnx.json
+
+# Keep the directories but ignore contents
+!output/.gitkeep
+!assets/fallbacks/.gitkeep
+!assets/music/.gitkeep
+!assets/voices/.gitkeep
